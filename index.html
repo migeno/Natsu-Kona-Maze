@@ -151,27 +151,28 @@
     border: 3px solid #fff; border-radius: 10px; box-shadow: 0 3px 12px rgba(20,30,70,.35);
   }
 
-  /* 移動ボタン（右下・WASD配置） */
-  #dpad {
+  /* ジョイスティック（右下） */
+  #stick {
+    --size: 140px;
     position: fixed; right: calc(20px + env(safe-area-inset-right)); bottom: calc(20px + env(safe-area-inset-bottom));
-    display: grid;
-    grid-template-areas: ". up ." "left down right";
-    gap: 5px; z-index: 5;
+    width: var(--size); height: var(--size); border-radius: 50%; z-index: 5;
+    background: radial-gradient(circle, rgba(30,45,90,.38) 40%, rgba(30,45,90,.68));
+    border: 3px solid rgba(255,255,255,.85); box-shadow: 0 4px 16px rgba(20,30,70,.35);
+    cursor: grab; touch-action: none; -webkit-touch-callout: none;
   }
-  .dpad-btn {
-    width: 62px; height: 62px;
-    background: rgba(30,45,90,0.62);
-    border: 2px solid rgba(255,255,255,0.85);
-    border-radius: 16px; color: #fff; font-size: 22px;
-    display: flex; align-items: center; justify-content: center;
-    cursor: pointer; touch-action: none;
-    transition: background .08s;
+  #knob {
+    position: absolute; left: 50%; top: 50%; width: 44%; height: 44%; margin: -22% 0 0 -22%; border-radius: 50%;
+    background: radial-gradient(circle at 35% 28%, #ffe3a8, #ff9a2e 58%, #e87312);
+    border: 3px solid #fff; box-shadow: 0 4px 10px rgba(20,20,50,.45);
+    pointer-events: none; transition: transform .12s ease-out;
   }
-  .dpad-btn:active, .dpad-btn.pressed { background: #ff9a2e; border-color: #fff; }
-  .dpad-btn[data-dir="up"]    { grid-area: up; }
-  .dpad-btn[data-dir="left"]  { grid-area: left; }
-  .dpad-btn[data-dir="right"] { grid-area: right; }
-  .dpad-btn[data-dir="down"]  { grid-area: down; }
+  #stick.held { cursor: grabbing; }
+  #stick.held #knob { transition: none; }
+  #stick .mark { position: absolute; color: #fff; font-weight: bold; line-height: 1; pointer-events: none; font-size: calc(var(--size) * .085); }
+  #stick .up   { top: 7%; left: 0; right: 0; text-align: center; }
+  #stick .down { bottom: 7%; left: 0; right: 0; text-align: center; }
+  #stick .left, #stick .right { top: 50%; transform: translateY(-50%); font-size: calc(var(--size) * .17); }
+  #stick .left { left: 6%; } #stick .right { right: 6%; }
 
   #look-area { position: fixed; inset: 0; cursor: grab; z-index: 3; touch-action: none; }
 
@@ -331,6 +332,7 @@
 
   /* ── せまい画面 ── */
   @media (max-width: 1000px) {
+    #banner { top: 30%; }
     #stage-hud {
       left: 10px; transform: none; gap: 2px 12px; padding: 7px 14px; border-radius: 16px;
       flex-wrap: wrap; white-space: nowrap; max-width: min(340px, calc(100vw - 175px));
@@ -357,6 +359,28 @@
     #overlay .bottom-shade { height: 36%; }
     #overlay .label-natsu, #overlay .label-kona { bottom: auto; top: calc(44% + 33.3vw + 4px); }
   }
+  /* ── iPad：ボタン・文字・地図を大きく ── */
+  .ipad #stick { --size: 220px; right: 32px; bottom: calc(32px + env(safe-area-inset-bottom)); }
+  .ipad #mute-btn { width: 68px; height: 68px; font-size: 32px; left: 32px; bottom: calc(32px + env(safe-area-inset-bottom)); }
+  .ipad #stage-hud {
+    left: 16px; top: 16px; transform: none; font-size: 21px; gap: 4px 20px; padding: 12px 24px; border-radius: 24px;
+    flex-wrap: wrap; max-width: calc(100vw - 260px);
+  }
+  .ipad #stage-hud .hud-stage, .ipad #stage-hud .hud-timer { font-size: 23px; }
+  .ipad #kona-status { left: 16px; top: 126px; font-size: 21px; padding: 9px 20px; border-radius: 28px; }
+  .ipad #bark-bubble { left: 16px; top: 188px; font-size: 32px; padding: 12px 24px; border-radius: 24px; }
+  .ipad #hud { display: none; }
+  .ipad #banner { top: 32%; }
+  .ipad #banner-stage, .ipad #banner-hint { font-size: 23px; }
+  .ipad #banner-place { font-size: 3.4rem; }
+  .ipad #notice { font-size: 28px; padding: 18px 32px; border-radius: 28px; }
+  .ipad #overlay .title-en { font-size: 1.1rem; }
+  .ipad #overlay .title-jp { font-size: 3.6rem; }
+  .ipad #overlay .controls { font-size: 1.25rem; }
+  .ipad .view-opt { padding: 14px 24px; border-radius: 34px; }
+  .ipad #overlay .char-label { font-size: 1.15rem; padding: 6px 16px; }
+  .ipad #overlay button#start-btn { font-size: 1.9rem; padding: 22px 80px; }
+  .ipad .clear-inner, .ipad .complete-inner { zoom: 1.35; }
 </style>
 </head>
 <body>
@@ -400,7 +424,7 @@
   <div class="char-label label-kona">🐾 コナ</div>
   <!-- 操作説明 -->
   <div class="controls">
-    <b>▲▼</b> 前後移動　<b>◀▶</b> 左右回転<br>
+    <b>スティック</b> 上下で 前後移動・左右で 回転<br>
     <b>画面ドラッグ</b> で視点を変えよう！
     <div class="view-pick">
       <button class="view-opt on" data-view="back" aria-pressed="true">🥷 うしろから見る</button>
@@ -463,11 +487,11 @@
 
 <div id="look-area"></div>
 
-<div id="dpad">
-  <div class="dpad-btn" data-dir="up">▲</div>
-  <div class="dpad-btn" data-dir="left">◀</div>
-  <div class="dpad-btn" data-dir="down">▼</div>
-  <div class="dpad-btn" data-dir="right">▶</div>
+<!-- ジョイスティック（上下：前後移動 ／ 左右：回転） -->
+<div id="stick" aria-label="移動スティック">
+  <span class="mark up">まえ</span><span class="mark down">うしろ</span>
+  <span class="mark left">↶</span><span class="mark right">↷</span>
+  <div id="knob"></div>
 </div>
 
 <canvas id="minimap"></canvas>
@@ -479,7 +503,7 @@
 <div id="kona-status">🐾 コナ：探索中…</div>
 <div id="bark-bubble">ワン！ワン！</div>
 <div id="mute-btn" title="ミュート">🔊</div>
-<div id="hud">▲▼：前後 ／ ◀▶：回転 ／ ドラッグ：視点</div>
+<div id="hud">スティック・矢印キー：移動と回転 ／ ドラッグ：視点</div>
 
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js" } }
@@ -887,7 +911,13 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(0xffffff, 8, 34);
 const camera = new THREE.PerspectiveCamera(65, 1, 0.05, 200);
+// iPadOSのSafariは「Mac」と名のるので、タッチできるMac＝iPad と判定する
+const isIPad = /iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
+  || location.hash === '#debug-ipad';
+// 画面分割でせまいときは、ふつうの大きさにもどす
+const bigUI = () => isIPad && window.innerWidth >= 700 && window.innerHeight >= 550;
 function fitView() {
+  document.documentElement.classList.toggle('ipad', bigUI());
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.fov = camera.aspect < 1 ? 78 : 65;   // 縦長画面でも横が見えるように
   camera.updateProjectionMatrix();
@@ -1436,12 +1466,13 @@ const mmCanvas = $('minimap');
 const mmCtx = mmCanvas.getContext('2d');
 let MM = 5;
 function resizeMinimap() {
-  MM = Math.max(5, Math.floor(125 / Math.max(COLS, ROWS)));
+  MM = Math.max(5, Math.floor((bigUI() ? 200 : 125) / Math.max(COLS, ROWS)));
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   mmCanvas.width = COLS*MM*dpr; mmCanvas.height = ROWS*MM*dpr;
   mmCanvas.style.width = COLS*MM + 'px'; mmCanvas.style.height = ROWS*MM + 'px';
   mmCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
+window.addEventListener('resize', resizeMinimap);
 function drawMinimap() {
   const at = v => v*MM + MM/2;
   const dot = (c, r, rad, color) => { mmCtx.fillStyle = color; mmCtx.beginPath(); mmCtx.arc(at(c), at(r), rad, 0, 7); mmCtx.fill(); };
@@ -1451,7 +1482,7 @@ function drawMinimap() {
   for (const b of bones) if (!b.taken) dot(b.c, b.r, 1.8, '#b08850');
   for (const w of warps) dot(w.c, w.r, MM*.5, w.pair ? '#ff5fd6' : '#1fb6ee');
   if (door && !door.open) { mmCtx.fillStyle = '#9c4a1c'; mmCtx.fillRect(door.c*MM, door.r*MM, MM, MM); }
-  const icon = (ch, c, r) => { mmCtx.font = '13px serif'; mmCtx.textAlign = 'center'; mmCtx.textBaseline = 'middle'; mmCtx.fillText(ch, at(c), at(r) + 1); };
+  const icon = (ch, c, r) => { mmCtx.font = `${bigUI() ? 20 : 13}px serif`; mmCtx.textAlign = 'center'; mmCtx.textBaseline = 'middle'; mmCtx.fillText(ch, at(c), at(r) + 1); };
   icon('⛩️', GOAL_C, GOAL_R);
   if (keyItem && !hasKey) icon('🔑', keyItem.c, keyItem.r);
   if (konaMesh) dot(konaMesh.position.x/CELL, konaMesh.position.z/CELL, Math.max(3.2, MM*.4), '#a8571f');
@@ -1511,22 +1542,40 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('keyup', e => { keys[e.code] = false; });
 
-const dpadState = { up:false, down:false, left:false, right:false };
+// ── ジョイスティック：x = 回転（右が＋）、y = 前後（前が＋）。どちらも -1〜1 ──
+const stick = { x: 0, y: 0, id: null };
+const stickEl = $('stick'), knobEl = $('knob');
+function moveStick(e) {
+  const b = stickEl.getBoundingClientRect(), max = b.width * .3;
+  let dx = e.clientX - (b.left + b.width/2), dy = e.clientY - (b.top + b.height/2);
+  const len = Math.hypot(dx, dy);
+  if (len > max) { dx *= max/len; dy *= max/len; }
+  knobEl.style.transform = `translate(${dx}px, ${dy}px)`;
+  // まん中と、ななめの小さなブレは無視する（まっすぐ進みやすいように）
+  const axis = v => { const a = Math.abs(v)/max; return a < .2 ? 0 : Math.sign(v) * Math.min(1, (a - .2)/.7); };
+  stick.x = axis(dx); stick.y = -axis(dy);
+}
+function releaseStick() {
+  stick.x = stick.y = 0; stick.id = null;
+  knobEl.style.transform = ''; stickEl.classList.remove('held');
+}
+stickEl.addEventListener('pointerdown', e => {
+  e.preventDefault(); if (stick.id !== null || !running) return;
+  stick.id = e.pointerId; stickEl.classList.add('held');
+  try { stickEl.setPointerCapture(e.pointerId); } catch {}   // 指が外にはみ出しても動かせる
+  moveStick(e);
+});
+stickEl.addEventListener('pointermove', e => { if (e.pointerId === stick.id) moveStick(e); });
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev =>
+  stickEl.addEventListener(ev, e => { if (e.pointerId === stick.id) releaseStick(); }));
+stickEl.addEventListener('contextmenu', e => e.preventDefault());
+
 function releaseAll() {
   for (const k in keys) keys[k] = false;
-  for (const k in dpadState) dpadState[k] = false;
-  document.querySelectorAll('.dpad-btn').forEach(b => b.classList.remove('pressed'));
+  releaseStick();
   dragging = false;
 }
 window.addEventListener('blur', releaseAll);
-document.querySelectorAll('.dpad-btn').forEach(btn => {
-  const dir = btn.dataset.dir;
-  const press   = e => { e.preventDefault(); dpadState[dir] = true;  btn.classList.add('pressed'); };
-  const release = ()  => { dpadState[dir] = false; btn.classList.remove('pressed'); };
-  btn.addEventListener('mousedown',   press);
-  btn.addEventListener('touchstart',  press, { passive:false });
-  ['mouseup', 'mouseleave', 'touchend', 'touchcancel'].forEach(ev => btn.addEventListener(ev, release));
-});
 
 let dragging = false, dragX = 0, dragY = 0, dragId = null;
 const lookArea = $('look-area');
@@ -1563,20 +1612,20 @@ function wallCollide(x, z, rad = RAD) {
 }
 let walkPhase = 0, walkAmt = 0;
 function movePlayer(delta) {
-  const L = keys.KeyA || keys.ArrowLeft || dpadState.left,  R = keys.KeyD || keys.ArrowRight || dpadState.right;
-  const F = keys.KeyW || keys.ArrowUp   || dpadState.up,    B = keys.KeyS || keys.ArrowDown  || dpadState.down;
-  if (L) yaw += TURN*delta;
-  if (R) yaw -= TURN*delta;
-  const dir = (F ? 1 : 0) - (B ? 1 : 0);
-  if (dir) {
+  const on = (...k) => k.some(c => keys[c]) ? 1 : 0;
+  const clamp = v => Math.max(-1, Math.min(1, v));
+  const turn = clamp(on('KeyD', 'ArrowRight') - on('KeyA', 'ArrowLeft') + stick.x);
+  const go   = clamp(on('KeyW', 'ArrowUp') - on('KeyS', 'ArrowDown') + stick.y);
+  yaw -= TURN*delta*turn;
+  if (go) {
     introT = 0;
-    const nx = player.x - Math.sin(yaw)*SPEED*delta*dir, nz = player.z - Math.cos(yaw)*SPEED*delta*dir;
+    const nx = player.x - Math.sin(yaw)*SPEED*delta*go, nz = player.z - Math.cos(yaw)*SPEED*delta*go;
     if (!wallCollide(nx, player.z)) player.x = nx;
     if (!wallCollide(player.x, nz)) player.z = nz;
     Sound.step();
   }
-  walkAmt += ((dir ? 1 : 0) - walkAmt) * Math.min(1, delta*10);
-  walkPhase += delta * 11 * (dir || 1);
+  walkAmt += (Math.min(1, Math.abs(go)*1.3) - walkAmt) * Math.min(1, delta*10);
+  walkPhase += delta * 11 * (go ? Math.sign(go) * (.5 + Math.abs(go)*.5) : 1);
 }
 function animateNatsu(t) {
   const u = natsu.userData, sw = Math.sin(walkPhase) * walkAmt;
@@ -1874,11 +1923,11 @@ document.addEventListener('visibilitychange', () => { releaseAll(); Sound.setPau
 if ('serviceWorker' in navigator && location.hostname !== 'localhost') navigator.serviceWorker.register('sw.js').catch(e => console.warn('オフライン対応を準備できませんでした', e));
 
 // 動作確認用（URLの最後に #debug を付けたときだけ有効）
-if (location.hash === '#debug') window.__game = {
+if (location.hash.startsWith('#debug')) window.__game = {
   startStage, tick, bfs, flood, openYaw, player, STAGES, natsu, camera, scene,
   render() { drawMinimap(); renderer.render(scene, camera); },
   generate(i) { currentStageIdx = i; COLS = STAGES[i].cols; ROWS = STAGES[i].rows; GOAL_C = COLS-2; GOAL_R = ROWS-2; generateStage(STAGES[i]); },
-  setYaw(v) { yaw = v; }, setRunning(v) { running = v; }, dpadState,
+  setYaw(v) { yaw = v; }, setRunning(v) { running = v; }, stick,
   get s() { return { maze, door, keyItem, hasKey, warps, bones, bonesTaken, yaw, running, stageElapsed, konaState, konaC, konaR, konaFoundExit, konaMesh, GOAL_C, GOAL_R, introT, camDist }; },
 };
 </script>
