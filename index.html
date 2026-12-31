@@ -4,6 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>なっちゃんとコナの3D迷路</title>
+<meta name="description" content="忍者の女の子なっちゃんと子犬のコナが迷路を冒険する3Dゲーム">
+<meta name="theme-color" content="#050a1e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="コナ迷路">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@700&display=swap');
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -146,7 +153,7 @@
 
   /* 移動ボタン（右下・WASD配置） */
   #dpad {
-    position: fixed; right: 20px; bottom: 20px;
+    position: fixed; right: calc(20px + env(safe-area-inset-right)); bottom: calc(20px + env(safe-area-inset-bottom));
     display: grid;
     grid-template-areas: ". up ." "left down right";
     gap: 5px; z-index: 5;
@@ -180,7 +187,7 @@
   }
   /* ミュートボタン */
   #mute-btn {
-    position: fixed; bottom: 20px; left: 20px;
+    position: fixed; bottom: calc(20px + env(safe-area-inset-bottom)); left: calc(20px + env(safe-area-inset-left));
     width: 44px; height: 44px; border-radius: 50%;
     background: rgba(30,45,90,0.62);
     border: 2px solid rgba(255,255,255,0.85);
@@ -655,6 +662,9 @@ const Sound = (() => {
     },
 
     isMuted() { return muted; },
+
+    // 別のアプリに切りかえたら音を止め、もどったら再開
+    setPaused(p) { if (ctx) p ? ctx.suspend() : ctx.resume(); },
 
     // ワンワン（通常：2回、excited：3回連打）
     bark(type = 'normal') {
@@ -1856,6 +1866,12 @@ muteIds.forEach(id => $(id).addEventListener('click', () => {
   Sound.setMute(!Sound.isMuted());
   muteIds.forEach(i => { $(i).textContent = Sound.isMuted() ? '🔇' : '🔊'; });
 }));
+
+document.addEventListener('visibilitychange', () => { releaseAll(); Sound.setPaused(document.hidden); });
+
+// Webアプリ化（オフライン対応）
+// localhost は他の開発中アプリと共用なので登録しない
+if ('serviceWorker' in navigator && location.hostname !== 'localhost') navigator.serviceWorker.register('sw.js').catch(e => console.warn('オフライン対応を準備できませんでした', e));
 
 // 動作確認用（URLの最後に #debug を付けたときだけ有効）
 if (location.hash === '#debug') window.__game = {
